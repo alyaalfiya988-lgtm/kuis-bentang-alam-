@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Petualangan Mengenal Bentang Alam</title>
+<style>
+  :root {
+    --ink: #24324a;
+    --blue: #4d96ff;
+    --yellow: #ffd65a;
+    --green: #4ecb8d;
+    --pink: #ff8fab;
+    --paper: #fffdf7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; padding: 22px 14px;
+    font-family: "Trebuchet MS", Arial, sans-serif; color: var(--ink);
+    background: linear-gradient(135deg, #b8e7ff, #e5d5ff 52%, #fff0bd);
+    display: flex; justify-content: center; align-items: center;
+  }
+  .app {
+    width: min(100%, 720px); background: var(--paper);
+    border: 5px solid white; border-radius: 28px;
+    box-shadow: 0 16px 40px #3450782b; overflow: hidden;
+  }
+  header {
+    text-align: center; padding: 25px 20px 20px;
+    background: linear-gradient(120deg, #73d5ff, #a6f0cf);
+  }
+  .landscape { font-size: clamp(2.5rem, 9vw, 4.5rem); line-height: 1.2; }
+  h1 { margin: 8px 0 5px; font-size: clamp(1.5rem, 5vw, 2.2rem); }
+  header p { margin: 0; font-size: 1rem; }
+  main { padding: 22px clamp(16px, 5vw, 34px) 30px; }
+  .topline { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-weight: bold; }
+  .pill { background: #edf4ff; border-radius: 999px; padding: 9px 14px; }
+  .progress { height: 13px; background: #e8edf5; border-radius: 20px; margin: 15px 0 22px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #4d96ff, #4ecb8d); transition: width .25s; }
+  .question { font-size: clamp(1.15rem, 4vw, 1.45rem); line-height: 1.45; margin: 0 0 18px; }
+  .options { display: grid; gap: 12px; }
+  .option {
+    width: 100%; border: 3px solid #dce7f5; border-radius: 17px;
+    padding: 14px 16px; background: white; color: var(--ink);
+    font-size: 1.05rem; font-weight: 700; text-align: left;
+    cursor: pointer; min-height: 58px; transition: transform .12s, border-color .12s, background .12s;
+  }
+  .option:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--blue); background: #f2f8ff; }
+  .option:focus-visible, button:focus-visible { outline: 4px solid #ffbf47; outline-offset: 3px; }
+  .option:disabled { cursor: default; opacity: 1; }
+  .option.correct { border-color: #24ae70; background: #e4fff1; }
+  .option.wrong { border-color: #ed6b78; background: #fff0f1; }
+  .letter {
+    display: inline-grid; place-items: center; width: 32px; height: 32px;
+    margin-right: 9px; border-radius: 10px; background: #edf4ff;
+  }
+  .feedback {
+    display: none; margin-top: 16px; border-radius: 15px; padding: 14px 16px;
+    line-height: 1.5; font-weight: 600;
+  }
+  .feedback.show { display: block; }
+  .feedback.good { background: #e4fff1; color: #176a48; }
+  .feedback.try { background: #fff0e5; color: #8a4b16; }
+  .actions { display: flex; justify-content: flex-end; margin-top: 20px; }
+  .primary {
+    border: 0; border-radius: 15px; padding: 15px 24px; min-height: 54px;
+    background: #4d96ff; color: white; font-size: 1.05rem; font-weight: 800;
+    cursor: pointer; box-shadow: 0 5px 0 #2870d0;
+  }
+  .primary:hover { filter: brightness(1.05); }
+  .primary:active { transform: translateY(3px); box-shadow: 0 2px 0 #2870d0; }
+  .primary:disabled { background: #aab6c7; box-shadow: 0 5px 0 #8793a5; cursor: not-allowed; }
+  .intro, .result { text-align: center; }
+  .intro p, .result p { font-size: 1.08rem; line-height: 1.6; }
+  .big-score { font-size: clamp(3rem, 12vw, 5rem); font-weight: 900; color: #287bdc; margin: 10px 0; }
+  .hidden { display: none !important; }
+  footer { text-align: center; padding: 0 15px 20px; color: #718096; font-size: .85rem; }
+  @media (max-width: 420px) {
+    body { padding: 10px; }
+    .app { border-width: 3px; border-radius: 22px; }
+    header { padding: 20px 14px 16px; }
+    main { padding: 18px 15px 24px; }
+    .option { padding: 12px; font-size: 1rem; }
+    .actions .primary { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="landscape" aria-hidden="true">🏔️ 🌳 🏝️</div>
+    <h1>Petualangan Bentang Alam</h1>
+    <p>Kuis seru untuk siswa kelas 4 MI</p>
+  </header>
+
+  <main>
+    <section id="intro" class="intro">
+      <h2>Halo, Penjelajah Cilik! 🌞</h2>
+      <p>Yuk, kenali berbagai bentang alam yang ada di sekitar kita. Jawablah 10 pertanyaan dengan teliti dan kumpulkan poin sebanyak-banyaknya!</p>
+      <p><strong>Aturan bermain:</strong> Pilih satu jawaban yang paling tepat. Setiap jawaban benar mendapat 10 poin.</p>
+      <button class="primary" id="startBtn">Mulai Kuis 🚀</button>
+    </section>
+
+    <section id="quiz" class="hidden" aria-live="polite">
+      <div class="topline">
+        <span class="pill" id="counter">Soal 1 dari 10</span>
+        <span class="pill" id="score">⭐ Skor: 0</span>
+      </div>
+      <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+      <h2 class="question" id="questionText"></h2>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+      <div class="actions">
+        <button class="primary" id="nextBtn" disabled>Soal Berikutnya ➜</button>
+      </div>
+    </section>
+
+    <section id="result" class="result hidden">
+      <div class="landscape">🎉 🏆 🎉</div>
+      <h2>Kuis Selesai!</h2>
+      <p>Hebat! Kamu sudah menyelesaikan petualangan bentang alam.</p>
+      <div class="big-score" id="finalScore">0/100</div>
+      <h3 id="resultMessage"></h3>
+      <p id="resultDetail"></p>
+      <button class="primary" id="restartBtn">Main Lagi 🔄</button>
+    </section>
+  </main>
+  <footer>Belajar sambil bermain • Semangat terus, Penjelajah Cilik!</footer>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "Apa yang dimaksud dengan bentang alam?",
+    options: ["Bentuk permukaan bumi yang terbentuk secara alami", "Bangunan yang dibuat manusia", "Alat untuk mengukur suhu", "Kumpulan kendaraan di jalan"],
+    answer: 0,
+    explain: "Bentang alam adalah kenampakan atau bentuk permukaan bumi yang terbentuk secara alami."
+  },
+  {
+    q: "Wilayah daratan yang tinggi dan menjulang serta memiliki puncak disebut ...",
+    options: ["Pantai", "Gunung", "Danau", "Dataran rendah"],
+    answer: 1,
+    explain: "Gunung merupakan bagian daratan yang menjulang tinggi dan biasanya memiliki puncak."
+  },
+  {
+    q: "Daerah daratan yang luas dan relatif datar serta berada pada ketinggian rendah disebut ...",
+    options: ["Pegunungan", "Lembah", "Dataran rendah", "Bukit"],
+    answer: 2,
+    explain: "Dataran rendah merupakan wilayah yang relatif datar dan memiliki ketinggian rendah."
+  },
+  {
+    q: "Daerah yang berada di antara dua bukit atau gunung disebut ...",
+    options: ["Lembah", "Selat", "Tanjung", "Pantai"],
+    answer: 0,
+    explain: "Lembah adalah wilayah rendah yang terletak di antara bukit atau gunung."
+  },
+  {
+    q: "Wilayah pertemuan antara daratan dan laut disebut ...",
+    options: ["Danau", "Pantai", "Sungai", "Dataran tinggi"],
+    answer: 1,
+    explain: "Pantai merupakan daerah perbatasan antara daratan dan perairan laut."
+  },
+  {
+    q: "Aliran air alami yang mengalir dari hulu menuju hilir disebut ...",
+    options: ["Danau", "Teluk", "Sungai", "Rawa"],
+    answer: 2,
+    explain: "Sungai adalah aliran air alami yang mengalir dari bagian hulu ke bagian hilir."
+  },
+  {
+    q: "Genangan air luas yang dikelilingi oleh daratan disebut ...",
+    options: ["Danau", "Selat", "Laut", "Air terjun"],
+    answer: 0,
+    explain: "Danau adalah kumpulan air yang luas dan dikelilingi oleh daratan."
+  },
+  {
+    q: "Dataran tinggi biasanya memiliki udara yang lebih ... dibandingkan dataran rendah.",
+    options: ["Panas", "Sejuk", "Pengap", "Kering sepanjang waktu"],
+    answer: 1,
+    explain: "Dataran tinggi umumnya memiliki suhu udara lebih sejuk karena berada di wilayah yang lebih tinggi."
+  },
+  {
+    q: "Manakah contoh bentang alam perairan?",
+    options: ["Gunung dan bukit", "Lembah dan dataran tinggi", "Sungai dan danau", "Dataran rendah dan pegunungan"],
+    answer: 2,
+    explain: "Sungai dan danau termasuk bentang alam perairan karena berupa kenampakan alam yang berhubungan dengan air."
+  },
+  {
+    q: "Salah satu cara menjaga kelestarian bentang alam sungai adalah ...",
+    options: ["Membuang sampah ke sungai", "Menebang semua pohon di tepi sungai", "Mencemari air dengan limbah", "Tidak membuang sampah ke sungai"],
+    answer: 3,
+    explain: "Tidak membuang sampah ke sungai membantu menjaga kebersihan air dan kelestarian lingkungan."
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+const intro = document.getElementById("intro");
+const quiz = document.getElementById("quiz");
+const result = document.getElementById("result");
+const questionText = document.getElementById("questionText");
+const optionsBox = document.getElementById("options");
+const feedback = document.getElementById("feedback");
+const nextBtn = document.getElementById("nextBtn");
+
+function startQuiz() {
+  current = 0;
+  score = 0;
+  intro.classList.add("hidden");
+  result.classList.add("hidden");
+  quiz.classList.remove("hidden");
+  showQuestion();
+}
+
+function showQuestion() {
+  answered = false;
+  const item = questions[current];
+  document.getElementById("counter").textContent = `Soal ${current + 1} dari ${questions.length}`;
+  document.getElementById("score").textContent = `⭐ Skor: ${score}`;
+  document.getElementById("progressFill").style.width = `${(current / questions.length) * 100}%`;
+  questionText.textContent = item.q;
+  optionsBox.innerHTML = "";
+  feedback.className = "feedback";
+  feedback.textContent = "";
+  nextBtn.disabled = true;
+  nextBtn.textContent = current === questions.length - 1 ? "Lihat Hasil 🏆" : "Soal Berikutnya ➜";
+
+  item.options.forEach((option, index) => {
+    const button = document.createElement("button");
+    button.className = "option";
+    button.innerHTML = `<span class="letter">${"ABCD"[index]}</span>`;
+    const label = document.createElement("span");
+    label.textContent = option;
+    button.appendChild(label);
+    button.addEventListener("click", () => chooseAnswer(index));
+    optionsBox.appendChild(button);
+  });
+}
+
+function chooseAnswer(selected) {
+  if (answered) return;
+  answered = true;
+  const item = questions[current];
+  const buttons = [...optionsBox.querySelectorAll(".option")];
+  buttons.forEach((button, index) => {
+    button.disabled = true;
+    if (index === item.answer) button.classList.add("correct");
+    if (index === selected && selected !== item.answer) button.classList.add("wrong");
+  });
+
+  if (selected === item.answer) {
+    score += 10;
+    feedback.className = "feedback show good";
+    feedback.textContent = `🎉 Hebat, jawabanmu benar! ${item.explain}`;
+  } else {
+    feedback.className = "feedback show try";
+    feedback.textContent = `💡 Belum tepat. Jawaban yang benar adalah ${"ABCD"[item.answer]}. ${item.explain}`;
+  }
+  document.getElementById("score").textContent = `⭐ Skor: ${score}`;
+  nextBtn.disabled = false;
+  document.getElementById("progressFill").style.width = `${((current + 1) / questions.length) * 100}%`;
+}
+
+function nextQuestion() {
+  if (!answered) return;
+  current++;
+  if (current < questions.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  quiz.classList.add("hidden");
+  result.classList.remove("hidden");
+  document.getElementById("finalScore").textContent = `${score}/100`;
+  let message = "";
+  if (score === 100) message = "Luar biasa! Kamu ahli bentang alam! 🌟";
+  else if (score >= 80) message = "Hebat! Pemahamanmu sangat baik! 🎈";
+  else if (score >= 60) message = "Bagus! Terus tingkatkan semangat belajarmu! 🌻";
+  else message = "Tetap semangat! Ayo pelajari lagi bentang alam dan coba kembali! 💪";
+  document.getElementById("resultMessage").textContent = message;
+  document.getElementById("resultDetail").textContent = `Kamu menjawab benar ${score / 10} dari ${questions.length} soal.`;
+}
+
+document.getElementById("startBtn").addEventListener("click", startQuiz);
+nextBtn.addEventListener("click", nextQuestion);
+document.getElementById("restartBtn").addEventListener("click", startQuiz);
+</script>
+</body>
+</html>
